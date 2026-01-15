@@ -32,28 +32,9 @@
 				<div class="btn_view">
 					<el-button class="login" v-if="loginType==1" type="success" @click="handleLogin">登录</el-button>
 					<el-button class="register" type="primary" @click="handleRegister('yonghu')">注册用户</el-button>
+					<el-button class="recover" type="warning" @click="handleRecover">账号找回</el-button>
 				</div>
 			</el-form>
-			<el-form :model="retrieveForm" class="login_form" v-if="showRetrieve">
-				<div class="list_item">
-					<div class="list_label">
-						手机号：
-					</div>
-					<input class="list_inp" v-model="retrieveForm.shouji" name="shouji" placeholder="请输入绑定的手机号" />
-				</div>
-				<div class="list_item">
-					<div class="list_label">
-						验证码：
-					</div>
-					<el-input class="list_inp" v-model="retrieveForm.code" placeholder="请输入验证码" style="width: calc(100% - 240px);margin-right: 10px;"></el-input>
-					<el-button @click="sendRetrieveCode" :disabled="countdown>0" type="primary">{{countdown>0?countdown+'秒后重发':'获取验证码'}}</el-button>
-				</div>
-				<div class="btn_view">
-					<el-button class="login" type="success" @click="handleRetrieve">找回账号</el-button>
-					<el-button type="primary" @click="backToLogin">返回登录</el-button>
-				</div>
-			</el-form>
-			<div class="retrieve_link" @click="showRetrieveForm">找回账号</div>
 		</div>
 	</div>
 </template>
@@ -84,62 +65,10 @@
 	//注册
     const handleRegister = (tableName) => {
     	context?.$router.push(`/${tableName}Register`)
-     
+    	
     }
-	//找回账号
-	const showRetrieve = ref(false)
-	const retrieveForm = ref({
-		shouji: '',
-		code: ''
-	})
-	const countdown = ref(0)
-	const showRetrieveForm = () => {
-		showRetrieve.value = true
-	}
-	const backToLogin = () => {
-		showRetrieve.value = false
-		retrieveForm.value = { shouji: '', code: '' }
-	}
-	const sendRetrieveCode = () => {
-		if (!retrieveForm.value.shouji) {
-			context?.$toolUtil.message('请输入手机号', 'error')
-			return
-		}
-		context?.$http({
-			url: 'yonghu/sendCode',
-			method: 'post',
-			params: { shouji: retrieveForm.value.shouji }
-		}).then(res => {
-			if (res.data && res.data.code == 0) {
-				context?.$toolUtil.message('验证码发送成功', 'success')
-				countdown.value = 60
-				const timer = setInterval(() => {
-					countdown.value--
-					if (countdown.value <= 0) {
-						clearInterval(timer)
-					}
-				}, 1000)
-			}
-		})
-	}
-	const handleRetrieve = () => {
-		if (!retrieveForm.value.shouji || !retrieveForm.value.code) {
-			context?.$toolUtil.message('请填写完整信息', 'error')
-			return
-		}
-		context?.$http({
-			url: 'yonghu/verifyCode',
-			method: 'post',
-			params: {
-				shouji: retrieveForm.value.shouji,
-				code: retrieveForm.value.code
-			}
-		}).then(res => {
-			if (res.data && res.data.code == 0) {
-				context?.$toolUtil.message('账号找回成功，请登录', 'success')
-				backToLogin()
-			}
-		})
+	const handleRecover = () => {
+		context?.$router.push('/recoverAccount')
 	}
 	const handleLogin = () => {
 		if (!loginForm.value.username) {

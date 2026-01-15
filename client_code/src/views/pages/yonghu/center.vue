@@ -21,11 +21,11 @@
 						</el-collapse-transition>
 					</div>
 					<div v-else-if="hasBack(item.child[0]) " class="usersTab" @click="tabClick(item.child[0])">
-					{{item.child[0].menu}}
-				</div>
-			</template>
-		</div>
-		<div class="usersBox updateInfo" v-if="tabIndex=='center'">
+						{{item.child[0].menu}}
+					</div>
+				</template>
+			</div>
+			<div class="usersBox updateInfo" v-if="tabIndex=='center'">
 				<el-form class="usersForm" ref="userFormRef" :model="userForm" label-width="120px" :rules="rules">
 					<el-row>
 						<el-col :span="12">
@@ -69,10 +69,10 @@
 						</el-col>
 					</el-row>
 					<div class="formModel_btn_box">
-							<el-button class="formModel_confirm" @click="updateSession">更新信息</el-button>
-							<el-button class="formModel_cancel" @click="loginout" type="danger">退出登录</el-button>
-							<el-button @click="showCancelDialog" type="warning">注销账号</el-button>
-						</div>
+						<el-button class="formModel_confirm" @click="updateSession">更新信息</el-button>
+						<el-button class="formModel_cancel" @click="loginout" type="danger">退出登录</el-button>
+						<el-button class="formModel_cancel" @click="deleteAccount" type="danger">用户注销</el-button>
+					</div>
 				</el-form>
 			</div>
 			<div class="usersBox updatePassword" v-if="tabIndex=='updatePassword'">
@@ -161,15 +161,6 @@
 					<el-button type="success">上传文件</el-button>
 				</el-upload>
 			</div>
-		</el-dialog>
-		<el-dialog title="确认注销" v-model="cancelDialogVisible" width="30%" :close-on-click-modal="false">
-			<p>确定要注销账号吗？注销后7天内可通过手机号找回账号。</p>
-			<template #footer>
-				<span class="dialog-footer">
-					<el-button @click="cancelCancel">取消</el-button>
-					<el-button type="danger" @click="cancelAccount">确认注销</el-button>
-				</span>
-			</template>
 		</el-dialog>
 	</div>
 </template>
@@ -376,27 +367,23 @@
 		context?.$toolUtil.storageClear()
 		router.replace('/index/home')
 	}
-	//注销账号弹窗
-	const cancelDialogVisible = ref(false)
-	const showCancelDialog = () => {
-		cancelDialogVisible.value = true
-	}
-	const cancelAccount = () => {
-		context?.$http({
-			url: 'yonghu/cancelAccount',
-			method: 'post'
-		}).then(res => {
-			if(res.data && res.data.code == 0) {
-				context?.$toolUtil.message('账号已注销', 'success')
-				context?.$toolUtil.storageClear()
-				router.replace('/index/home')
-			} else {
-				context?.$toolUtil.message(res.data.msg || '注销失败', 'error')
-			}
+	const deleteAccount = () => {
+		ElMessageBox.confirm('确定要注销账号吗？注销后账号将无法使用，但可以在7天内通过手机号找回。', '提示', {
+			confirmButtonText: '是',
+			cancelButtonText: '否',
+			type: 'warning'
+		}).then(() => {
+			context.$http.post('yonghu/deleteAccount').then(res => {
+				if(res.data.code == 0) {
+					context?.$toolUtil.message(res.data.msg, 'success')
+					context?.$toolUtil.storageClear()
+					router.replace('/index/home')
+				} else {
+					context?.$toolUtil.message(res.data.msg, 'error')
+				}
+			})
+		}).catch(() => {
 		})
-	}
-	const cancelCancel = () => {
-		cancelDialogVisible.value = false
 	}
 	const recordList = ref([])
 	const chatVisible = ref(false)

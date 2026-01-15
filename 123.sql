@@ -639,8 +639,6 @@ CREATE TABLE `yonghu`  (
   `xingbie` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '性别',
   `touxiang` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '头像',
   `shouji` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '手机',
-  `is_delete` int(11) NULL DEFAULT 0 COMMENT '是否注销（0：未注销，1：已注销）',
-  `cancel_time` datetime NULL DEFAULT NULL COMMENT '注销时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `zhanghao`(`zhanghao`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1745303471253 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户' ROW_FORMAT = Dynamic;
