@@ -97,6 +97,73 @@ public class YonghuController {
 	}
 	
 	/**
+	 * 用户注销
+	 */
+	@RequestMapping("/deleteAccount")
+	public R deleteAccount(HttpServletRequest request) {
+		Long id = (Long)request.getSession().getAttribute("userId");
+		if(id == null) {
+			return R.error("用户未登录");
+		}
+		YonghuEntity yonghu = yonghuService.selectById(id);
+		if(yonghu == null) {
+			return R.error("用户不存在");
+		}
+		yonghu.setIsDeleted(1);
+		yonghu.setDeleteTime(new Date());
+		yonghuService.updateById(yonghu);
+		request.getSession().invalidate();
+		return R.ok("账号已注销");
+	}
+	
+	/**
+	 * 账号找回
+	 */
+	@IgnoreAuth
+	@RequestMapping("/recoverAccount")
+	public R recoverAccount(String zhanghao, String shouji, String code, HttpServletRequest request) {
+		YonghuEntity yonghu = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("zhanghao", zhanghao));
+		if(yonghu == null) {
+			return R.error("账号不存在");
+		}
+		if(!yonghu.getShouji().equals(shouji)) {
+			return R.error("手机号不正确");
+		}
+		if(yonghu.getIsDeleted() == null || yonghu.getIsDeleted() == 0) {
+			return R.error("该账号未被注销");
+		}
+		Date deleteTime = yonghu.getDeleteTime();
+		long days = (new Date().getTime() - deleteTime.getTime()) / (1000 * 60 * 60 * 24);
+		if(days > 7) {
+			return R.error("账号已超过7天找回期限，无法找回");
+		}
+		String sessionCode = (String)request.getSession().getAttribute("verifyCode");
+		if(sessionCode == null || !sessionCode.equals(code)) {
+			return R.error("验证码不正确");
+		}
+		yonghu.setIsDeleted(0);
+		yonghu.setDeleteTime(null);
+		yonghuService.updateById(yonghu);
+		return R.ok("账号找回成功");
+	}
+	
+	/**
+	 * 发送验证码
+	 */
+	@IgnoreAuth
+	@RequestMapping("/sendVerifyCode")
+	public R sendVerifyCode(String shouji, HttpServletRequest request) {
+		YonghuEntity yonghu = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("shouji", shouji));
+		if(yonghu == null) {
+			return R.error("该手机号未注册");
+		}
+		String verifyCode = String.format("%06d", new Random().nextInt(1000000));
+		request.getSession().setAttribute("verifyCode", verifyCode);
+		request.getSession().setAttribute("verifyCodeTime", new Date().getTime());
+		return R.ok("验证码已发送").put("verifyCode", verifyCode);
+	}
+	
+	/**
      * 获取用户的session用户信息
      */
     @RequestMapping("/session")
@@ -133,7 +200,7 @@ public class YonghuController {
                                                                                                                             HttpServletRequest request){
                                     EntityWrapper<YonghuEntity> ew = new EntityWrapper<YonghuEntity>();
                                                                                                                                                                                         
-        
+        ew.eq("is_deleted", 0);
         
         PageUtils page = yonghuService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yonghu), params), params));
         return R.ok().put("data", page);
