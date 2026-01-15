@@ -32,6 +32,7 @@
 				<div class="btn_view">
 					<el-button class="login" v-if="loginType==1" type="success" @click="handleLogin">登录</el-button>
 					<el-button class="register" type="primary" @click="handleRegister('yonghu')">注册用户</el-button>
+					<el-button class="forget" @click="goFindBack">找回账号</el-button>
 				</div>
 			</el-form>
 		</div>
@@ -63,8 +64,12 @@
 	const context = getCurrentInstance()?.appContext.config.globalProperties;
 	//注册
     const handleRegister = (tableName) => {
-    	context?.$router.push(`/${tableName}Register`)
-    	
+     	context?.$router.push(`/${tableName}Register`)
+     
+    }
+    //找回账号
+    const goFindBack = () => {
+     	context?.$router.push('/findBack')
     }
 	const handleLogin = () => {
 		if (!loginForm.value.username) {
