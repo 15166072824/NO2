@@ -71,6 +71,7 @@
 					<div class="formModel_btn_box">
 						<el-button class="formModel_confirm" @click="updateSession">更新信息</el-button>
 						<el-button class="formModel_cancel" @click="loginout" type="danger">退出登录</el-button>
+						<el-button class="formModel_cancel" @click="zhuxiaoClick" type="warning">用户注销</el-button>
 					</div>
 				</el-form>
 			</div>
@@ -365,6 +366,30 @@
 		context?.$toolUtil.message('退出成功', 'success')
 		context?.$toolUtil.storageClear()
 		router.replace('/index/home')
+	}
+	//用户注销
+	const zhuxiaoClick = () => {
+		ElMessageBox.confirm(
+			'确定要注销账号吗？注销后七天内可以通过手机号找回账号，七天后将自动删除账号。',
+			'提示',
+			{
+				confirmButtonText: '确定',
+				cancelButtonText: '取消',
+				type: 'warning'
+			}
+		).then(() => {
+			context.$http.get(`yonghu/zhuxiao/${userForm.value.id}`).then(res => {
+				if (res.data && res.data.code == 0) {
+					context?.$toolUtil.message('注销成功', 'success')
+					context?.$toolUtil.storageClear()
+					router.replace('/index/home')
+				} else {
+					context?.$toolUtil.message(res.data.msg || '注销失败', 'error')
+				}
+			})
+		}).catch(() => {
+			// 用户点击取消
+		})
 	}
 	const recordList = ref([])
 	const chatVisible = ref(false)

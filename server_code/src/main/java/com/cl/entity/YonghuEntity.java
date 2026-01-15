@@ -84,9 +84,33 @@ public class YonghuEntity<T> implements Serializable {
 	/**
 	 * 手机
 	 */
-					
+			
 	private String shouji;
 	
+	/**
+	 * 是否注销（0：未注销 1：已注销）
+	 */
+			
+	private Integer isZhuxiao;
+	
+	/**
+	 * 注销时间
+	 */
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat
+	private Date zhuxiaoTime;
+	
+	/**
+	 * 验证码
+	 */
+	private String verifyCode;
+	
+	/**
+	 * 验证码过期时间
+	 */
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat
+	private Date codeExpireTime;
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -176,6 +200,58 @@ public class YonghuEntity<T> implements Serializable {
 	 */
 	public String getShouji() {
 		return shouji;
+	}
+	
+	/**
+	 * 设置：是否注销
+	 */
+	public void setIsZhuxiao(Integer isZhuxiao) {
+		this.isZhuxiao = isZhuxiao;
+	}
+	/**
+	 * 获取：是否注销
+	 */
+	public Integer getIsZhuxiao() {
+		return isZhuxiao;
+	}
+	
+	/**
+	 * 设置：注销时间
+	 */
+	public void setZhuxiaoTime(Date zhuxiaoTime) {
+		this.zhuxiaoTime = zhuxiaoTime;
+	}
+	/**
+	 * 获取：注销时间
+	 */
+	public Date getZhuxiaoTime() {
+		return zhuxiaoTime;
+	}
+	
+	/**
+	 * 设置：验证码
+	 */
+	public void setVerifyCode(String verifyCode) {
+		this.verifyCode = verifyCode;
+	}
+	/**
+	 * 获取：验证码
+	 */
+	public String getVerifyCode() {
+		return verifyCode;
+	}
+	
+	/**
+	 * 设置：验证码过期时间
+	 */
+	public void setCodeExpireTime(Date codeExpireTime) {
+		this.codeExpireTime = codeExpireTime;
+	}
+	/**
+	 * 获取：验证码过期时间
+	 */
+	public Date getCodeExpireTime() {
+		return codeExpireTime;
 	}
 
 }

@@ -6,6 +6,7 @@ import java.text.ParseException;
 import java.util.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import org.springframework.scheduling.annotation.Scheduled;
 
 import com.cl.utils.ValidatorUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -269,6 +270,110 @@ public class YonghuController {
     public R delete(@RequestBody Long[] ids){
         yonghuService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
+    }
+    
+    /**
+     * 用户注销
+     */
+    @RequestMapping("/zhuxiao/{id}")
+    @SysLog("用户注销")
+    public R zhuxiao(@PathVariable("id") Long id){
+        YonghuEntity yonghu = yonghuService.selectById(id);
+        if(yonghu == null){
+            return R.error("用户不存在");
+        }
+        yonghu.setIsZhuxiao(1);
+        yonghu.setZhuxiaoTime(new Date());
+        yonghuService.updateById(yonghu);
+        return R.ok("注销成功");
+    }
+    
+    /**
+     * 发送找回验证码
+     */
+    @IgnoreAuth
+    @RequestMapping("/sendVerifyCode")
+    public R sendVerifyCode(String shouji){
+        YonghuEntity yonghu = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("shouji", shouji).eq("is_zhuxiao", 1));
+        if(yonghu == null){
+            return R.error("该手机号未注销账号或不存在");
+        }
+        // 检查是否在七天内
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(yonghu.getZhuxiaoTime());
+        calendar.add(Calendar.DAY_OF_MONTH, 7);
+        if(new Date().after(calendar.getTime())){
+            return R.error("账号已超过七天，无法找回");
+        }
+        // 生成验证码
+        String code = String.valueOf(new Random().nextInt(900000) + 100000);
+        yonghu.setVerifyCode(code);
+        // 验证码有效期5分钟
+        calendar = Calendar.getInstance();
+        calendar.add(Calendar.MINUTE, 5);
+        yonghu.setCodeExpireTime(calendar.getTime());
+        yonghuService.updateById(yonghu);
+        
+        // 这里应该调用短信服务发送验证码，暂时模拟
+        System.out.println("验证码：" + code);
+        return R.ok("验证码已发送");
+    }
+    
+    /**
+     * 验证验证码并找回账号
+     */
+    @IgnoreAuth
+    @RequestMapping("/findBackAccount")
+    public R findBackAccount(String shouji, String verifyCode){
+        YonghuEntity yonghu = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("shouji", shouji).eq("is_zhuxiao", 1));
+        if(yonghu == null){
+            return R.error("该手机号未注销账号或不存在");
+        }
+        // 检查是否在七天内
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(yonghu.getZhuxiaoTime());
+        calendar.add(Calendar.DAY_OF_MONTH, 7);
+        if(new Date().after(calendar.getTime())){
+            return R.error("账号已超过七天，无法找回");
+        }
+        // 验证验证码
+        if(!verifyCode.equals(yonghu.getVerifyCode())){
+            return R.error("验证码错误");
+        }
+        if(new Date().after(yonghu.getCodeExpireTime())){
+            return R.error("验证码已过期");
+        }
+        // 恢复账号
+        yonghu.setIsZhuxiao(0);
+        yonghu.setZhuxiaoTime(null);
+        yonghu.setVerifyCode(null);
+        yonghu.setCodeExpireTime(null);
+        yonghuService.updateById(yonghu);
+        return R.ok("账号找回成功");
+    }
+    
+    /**
+     * 定时任务：每天凌晨1点删除超过七天的已注销用户
+     */
+    @Scheduled(cron = "0 0 1 * * ?")
+    public void deleteZhuxiaoUsers(){
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.DAY_OF_MONTH, -7);
+        Date sevenDaysAgo = calendar.getTime();
+        
+        EntityWrapper<YonghuEntity> ew = new EntityWrapper<YonghuEntity>();
+        ew.eq("is_zhuxiao", 1)
+           .le("zhuxiao_time", sevenDaysAgo);
+        
+        List<YonghuEntity> users = yonghuService.selectList(ew);
+        if(users != null && !users.isEmpty()){
+            List<Long> ids = new ArrayList<>();
+            for(YonghuEntity user : users){
+                ids.add(user.getId());
+            }
+            yonghuService.deleteBatchIds(ids);
+            System.out.println("自动删除了" + ids.size() + "个超过七天的已注销用户");
+        }
     }
     
 	
