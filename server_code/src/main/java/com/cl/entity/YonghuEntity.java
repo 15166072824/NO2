@@ -84,9 +84,21 @@ public class YonghuEntity<T> implements Serializable {
 	/**
 	 * 手机
 	 */
-					
+						
 	private String shouji;
-	
+
+	/**
+	 * 是否注销（0：未注销，1：已注销）
+	 */
+						
+	private Integer isDelete;
+
+	/**
+	 * 注销时间
+	 */
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat
+	private Date cancelTime;
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -176,6 +188,30 @@ public class YonghuEntity<T> implements Serializable {
 	 */
 	public String getShouji() {
 		return shouji;
+	}
+	/**
+	 * 设置：是否注销（0：未注销，1：已注销）
+	 */
+	public void setIsDelete(Integer isDelete) {
+		this.isDelete = isDelete;
+	}
+	/**
+	 * 获取：是否注销（0：未注销，1：已注销）
+	 */
+	public Integer getIsDelete() {
+		return isDelete;
+	}
+	/**
+	 * 设置：注销时间
+	 */
+	public void setCancelTime(Date cancelTime) {
+		this.cancelTime = cancelTime;
+	}
+	/**
+	 * 获取：注销时间
+	 */
+	public Date getCancelTime() {
+		return cancelTime;
 	}
 
 }
