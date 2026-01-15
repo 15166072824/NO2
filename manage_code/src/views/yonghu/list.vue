@@ -99,28 +99,16 @@
 					</template>
 				</el-table-column>
 				<el-table-column min-width="140"
-				:resizable='true'
-				:sortable='true'
-				align="left"
-				header-align="left"
-				prop="shouji"
-				label="手机">
-				<template #default="scope">
-					{{scope.row.shouji}}
-				</template>
-			</el-table-column>
-			<el-table-column min-width="140"
-				:resizable='true'
-				:sortable='true'
-				align="left"
-				header-align="left"
-				prop="isZhuxiao"
-				label="状态">
-				<template #default="scope">
-					<el-tag v-if="scope.row.isZhuxiao === 1" type="danger">已注销</el-tag>
-					<el-tag v-else type="success">正常</el-tag>
-				</template>
-			</el-table-column>
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="shouji"
+					label="手机">
+					<template #default="scope">
+						{{scope.row.shouji}}
+					</template>
+				</el-table-column>
 				<el-table-column label="操作" width="300" :resizable='true' :sortable='true' align="left" header-align="left">
 					<template #default="scope">
 						<el-button class="view_btn" type="info" v-if=" btnAuth('yonghu','查看')" @click="infoClick(scope.row.id)">
